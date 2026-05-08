@@ -1,12 +1,12 @@
 """
 Custom styled widgets for the application.
-""" 
+"""
 
 from PySide6.QtWidgets import (
     QGroupBox, QSlider, QLabel, QHBoxLayout, QPushButton, QWidget, QComboBox
 )
-from PySide6.QtCore import Qt, Signal 
-from config import SUBTITLE_C, EDGE_C, TEXT_C, DIM_C
+from PySide6.QtCore import Qt, Signal
+from config import SUBTITLE_C, EDGE_C, TEXT_C
 
 
 class SGroupBox(QGroupBox):
@@ -37,18 +37,7 @@ class SGroupBox(QGroupBox):
 
 def create_slider(min_val: int, max_val: int, default: int,
                   label_text: str = "") -> tuple:
-    """
-    Create a labeled slider widget.
-    
-    Args:
-        min_val: Minimum slider value
-        max_val: Maximum slider value
-        default: Default slider value
-        label_text: Initial label text
-        
-    Returns:
-        Tuple of (slider, label)
-    """
+    """Create a labeled slider widget."""
     slider = QSlider(Qt.Horizontal)
     slider.setRange(min_val, max_val)
     slider.setValue(default)
@@ -69,17 +58,7 @@ def create_slider_row(slider, label) -> QHBoxLayout:
 
 
 def create_styled_button(text: str, color: str, small: bool = False) -> QPushButton:
-    """
-    Create a styled button.
-    
-    Args:
-        text: Button text
-        color: Accent color (hex)
-        small: Use smaller font size
-        
-    Returns:
-        Styled QPushButton
-    """
+    """Create a styled button."""
     font_size = "7px" if small else "10px"
     padding = "4px" if small else "8px"
     
@@ -94,24 +73,17 @@ def create_styled_button(text: str, color: str, small: bool = False) -> QPushBut
         f"font-weight:bold;"
         f"letter-spacing:1px;"
         f"}}"
-        f"QPushButton:hover{{"
-        f"border-color:{color}88;"
-        f"}}"
-        f"QPushButton:pressed{{"
-        f"background:{color}22;"
-        f"}}"
+        f"QPushButton:hover{{border-color:{color}88;}}"
+        f"QPushButton:pressed{{background:{color}22;}}"
     )
     
     button = QPushButton(text)
     button.setStyleSheet(style_sheet)
-    
     return button
 
 
-def create_styled_combo_box() -> 'QComboBox':
+def create_styled_combo_box() -> QComboBox:
     """Create a styled combo box."""
-    from PySide6.QtWidgets import QComboBox
-    
     style_sheet = (
         f"QComboBox{{"
         f"background:#12121e;"
@@ -121,32 +93,24 @@ def create_styled_combo_box() -> 'QComboBox':
         f"padding:4px;"
         f"font-size:8px;"
         f"}}"
-        f"QComboBox::drop-down{{"
-        f"border:none;"
-        f"}}"
+        f"QComboBox::drop-down{{border:none;}}"
         f"QComboBox QAbstractItemView{{"
         f"background:#12121e;"
         f"color:{TEXT_C};"
         f"selection-background-color:#2a2a3e;"
         f"}}"
     )
-    
     combo = QComboBox()
     combo.setStyleSheet(style_sheet)
-    
     return combo
 
 
 class TimeSlider(QWidget):
     """Custom time filter slider with labels."""
-    
-    # FIX: Signals MUST be class attributes in PySide6, not instance attributes
     valueChanged = Signal(int)
     
     def __init__(self, parent=None):
-        # FIX: Removed redundant internal imports that were causing the NameError
         super().__init__(parent)
-        
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         

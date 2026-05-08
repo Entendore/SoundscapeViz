@@ -20,10 +20,7 @@ def _apply_envelope(t: np.ndarray, sr: int, fade_ms: float = 15) -> np.ndarray:
 
 
 def gen_rattle(sr: int, dur: float, params: dict) -> np.ndarray:
-    """
-    Generate a rattle call - dense broadband pulses.
-    Characterized by rapid amplitude modulation creating a rattling sound.
-    """
+    """Generate a rattle call - dense broadband pulses."""
     n_pulses = max(1, int(dur * params["rattle_rate"]))
     t = np.linspace(0, dur, int(sr * dur), endpoint=False)
     output = np.zeros_like(t)
@@ -45,47 +42,34 @@ def gen_rattle(sr: int, dur: float, params: dict) -> np.ndarray:
 
 
 def gen_trill(sr: int, dur: float, params: dict) -> np.ndarray:
-    """
-    Generate a trill call - rapid frequency modulation.
-    Characterized by sinusoidal FM creating a trilling effect.
-    """
+    """Generate a trill call - rapid frequency modulation."""
     t = np.linspace(0, dur, int(sr * dur), endpoint=False)
     
-    # Amplitude modulation for trill effect
     modulator = 0.5 * (1 + scipy_signal.sawtooth(2 * np.pi * params["trill_rate"] * t, 0.5))
-    
-    # Frequency modulation
     freq = params["f_low"] + (params["f_high"] - params["f_low"]) * modulator
-    freq += np.random.randn(len(t)) * 30  # Add slight jitter
+    freq += np.random.randn(len(t)) * 30
     
     phase = 2 * np.pi * np.cumsum(freq) / sr
-    output = np.sin(phase) + 0.3 * np.sin(2 * phase)  # Add harmonic
+    output = np.sin(phase) + 0.3 * np.sin(2 * phase)
     
     return output * _apply_envelope(t, sr, 15) * 0.4
 
 
 def gen_whistle(sr: int, dur: float, params: dict) -> np.ndarray:
-    """
-    Generate a whistle call - smooth frequency sweep.
-    Characterized by a clean tonal sweep from f_start to f_end.
-    """
+    """Generate a whistle call - smooth frequency sweep."""
     t = np.linspace(0, dur, int(sr * dur), endpoint=False)
     
-    # Smooth frequency sweep with slight vibrato
     freq = np.linspace(params["f_start"], params["f_end"], len(t))
-    freq += 30 * np.sin(2 * np.pi * 5 * t)  # Subtle vibrato
+    freq += 30 * np.sin(2 * np.pi * 5 * t)
     
     phase = 2 * np.pi * np.cumsum(freq) / sr
-    output = np.sin(phase) + 0.1 * np.sin(2 * phase)  # Add slight harmonic
+    output = np.sin(phase) + 0.1 * np.sin(2 * phase)
     
     return output * _apply_envelope(t, sr, 20) * 0.5
 
 
 def gen_complex(sr: int, dur: float, params: dict) -> np.ndarray:
-    """
-    Generate a complex song - combination of multiple elements.
-    Sequences whistles, trills, and rattles in random order.
-    """
+    """Generate a complex song - combination of multiple elements."""
     t = np.linspace(0, dur, int(sr * dur), endpoint=False)
     output = np.zeros_like(t)
     
@@ -98,7 +82,6 @@ def gen_complex(sr: int, dur: float, params: dict) -> np.ndarray:
         seg_t = t[start:end]
         seg_samples = end - start
         
-        # Randomly choose element type
         elem_type = np.random.choice(["whistle", "trill", "rattle"], p=[0.4, 0.35, 0.25])
         
         if elem_type == "whistle":
@@ -126,7 +109,6 @@ def gen_complex(sr: int, dur: float, params: dict) -> np.ndarray:
                 if b > a:
                     y[a:b] = np.random.randn(b - a) * np.hanning(b - a) * 0.3
         
-        # Apply segment envelope
         seg_env = np.ones(seg_samples)
         fade = min(int(0.005 * sr), seg_samples // 4)
         if fade > 0:
@@ -138,7 +120,6 @@ def gen_complex(sr: int, dur: float, params: dict) -> np.ndarray:
     return output * _apply_envelope(t, sr, 10) * 0.35
 
 
-# Dictionary mapping call types to generator functions
 CALL_GENERATORS = {
     "rattle": gen_rattle,
     "trill": gen_trill,
@@ -148,18 +129,7 @@ CALL_GENERATORS = {
 
 
 def generate_call(call_type: str, sr: int, duration: float, params: dict) -> np.ndarray:
-    """
-    Generate a synthetic bird call.
-    
-    Args:
-        call_type: One of "rattle", "trill", "whistle", "complex"
-        sr: Sample rate
-        duration: Duration in seconds
-        params: Species-specific acoustic parameters
-        
-    Returns:
-        Audio samples as numpy array
-    """
+    """Generate a synthetic bird call."""
     generator = CALL_GENERATORS.get(call_type)
     if generator is None:
         raise ValueError(f"Unknown call type: {call_type}")
@@ -167,16 +137,7 @@ def generate_call(call_type: str, sr: int, duration: float, params: dict) -> np.
 
 
 def add_variation(params: dict, variation: float = 0.15) -> dict:
-    """
-    Add random variation to acoustic parameters.
-    
-    Args:
-        params: Base parameters dictionary
-        variation: Amount of variation (0.0 to 1.0)
-        
-    Returns:
-        Varied parameters dictionary
-    """
+    """Add random variation to acoustic parameters."""
     varied = {}
     for key, value in params.items():
         if isinstance(value, (int, float)):
